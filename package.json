@@ -1,0 +1,6 @@
+{
+  "name": "skill-webdoc",
+  "private": true,
+  "scripts": { "test": "bun test skills/webdoc/assets", "preparar": "bunx playwright install chromium", "demo": "bunx serve skills/webdoc/assets" },
+  "devDependencies": { "playwright": "1.62.0" }
+}

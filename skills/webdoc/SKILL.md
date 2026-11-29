@@ -1,0 +1,75 @@
+---
+name: webdoc
+description: Cria um webdoc, o tour cinematográfico de até 2 minutos de um site de dados (mapa, 3D, grafo, mural), com fatos calculados e conferidos, câmera de cinema, cliques travados e música gerada na hora a partir dos elementos na tela e do zoom. Use quando o usuário pedir webdoc, tour, tour cinematográfico, filme de 2 min, "?tour=1", ou som/áudio gerado dos dados para um site como chao, rios-do-brasil, cantography, geoglifos, basel, brasiliana, electra ou o atlas do tocador, e ao refazer o roteiro ou o som de um tour existente.
+---
+
+# webdoc
+
+Um filme curto, dentro do próprio site, que conta o que aqueles dados mostram e ninguém contou. A câmera é do roteiro, os números são dos dados e a música é do que está na tela.
+
+## Decisões fixas
+
+| tema | regra |
+|---|---|
+| duração | teto de 120 s, recusado em código (`TETO`); passou, corta-se frase. chao (3 min) e rios (135 s) não são modelo de duração |
+| assunto | o que o site **representa**, não a interface. Filme puro: sem ponteiro desenhado, sem aula de botões |
+| fatos | calculados dos dados, batidos por duas vias e buscados na web. Nunca escrever "inédito": registrar "não achei publicado" |
+| aprovação | uma parada só, no roteiro. Depois dela, seguir até o tour testado |
+| cliques | tudo travado; valem só Esc (sai), espaço (pausa) e M (som), e os três botões deles |
+| som | Web Audio, sem arquivo e sem voz: elementos à vista + zoom + um evento por número, com timbres do tema |
+| idiomas | pt e en em toda cena, mais os que o site já tiver |
+| motor | copiar `assets/`; nunca importar de outro projeto. Não migrar tours no ar sem pedido |
+
+## Passos
+
+### 1. Ler o site
+Que dados a página carrega, como a câmera se move, quais elementos têm classe (fonte de energia, forma jurídica, espécie) e o que há de estado a salvar. Se já existe tour, ler `design/tour.md` dele. Escolher em `references/exemplos.md` os dois tours mais parecidos.
+
+### 2. Garimpar os fatos → `design/achados.md`
+Cerca de 12 candidatos, no gabarito `references/achados.md`. Para cada um, nesta ordem:
+1. escrever a **ordem de grandeza esperada antes** de calcular;
+2. calcular dos dados que a página carrega;
+3. conferir por **outra via** (outra fonte ou outra conta, não a mesma consulta de novo). Com o espelho do rodado, seguir o AGENTS.md dele (`-readonly`, gotchas, `get_metric()`);
+4. buscar na web em pt e en. Achou o número publicado: guardar como contexto ou descartar. Não achou: "não achei publicado" e as buscas feitas. Na busca vai só o assunto, nunca nome do usuário ou do projeto;
+5. dizer **por que merece ser contado** em uma linha. Curiosidade sem consequência não entra.
+
+Descartar o que divergir entre as vias sem explicação. Anotar o descarte e o motivo.
+
+### 3. Roteiro, e PARAR
+8 a 10 cenas, com arco: abertura (o todo) → estranheza → três ou quatro fatos que escalam, do lugar ao país ou o contrário → virada → fecho que devolve o mapa. Uma ideia por cena, frase de até ~130 caracteres, kicker `lugar · ano · instituição`.
+
+**PARE aqui** e use AskUserQuestion: quais fatos entram, em que ordem, e o tom musical proposto, com a recomendação primeiro e o porquê. Mostrar o roteiro no próprio diálogo (`preview`). Sem resposta, não escrever câmera nem som.
+
+### 4. Moldura, trava e câmera
+Copiar `assets/{tour.js,som.js,tour.css}` para o projeto e escrever o adaptador (contrato no topo de `tour.js`, exemplo em `demo.js`). Cores e letras do site nas variáveis do CSS.
+- **Números** no texto como `{chave}`, `{chave|1}` ou `{chave|ano}`, resolvidos por `valores()` contando os dados carregados. O motor recusa algarismo digitado; anos passam, e cifra citada de artigo vai em `literais` com a fonte em `achados.md`, e também hora, unidade e duração fixas ("4h", "800 kV"). Roteiro recusado devolve `tour.invalido`: o site esconde o botão e segue funcionando.
+- **Câmera**: cada cena voa até o alvo (≤ 4,5 s) e deriva até o fim; nunca parada. `arco` sobe no meio do voo. Afinar por captura com `tour.mostra(i)`; os fatos não mudam nessa fase.
+- **Zoom de tela pequena** é conta do adaptador: o roteiro é escrito para 1280 × 800 e desconta `log2(min(w/1280, h/800))`.
+- **Estado**: `salvar()` guarda tudo o que `aplicar()` mexe. Esc devolve a interface e a câmera; visto até o fim, a câmera fica onde o filme terminou.
+- O que as cenas pesadas usam só baixa em `preparar()`, depois do clique.
+
+### 5. Som: a tela é a partitura
+Ler `references/som.md` antes de escrever o tema. Em resumo: `elementos()` devolve o que está à vista com classe e posição; cada classe tem timbre em `vozes`; o zoom abre cama → ritmo → baixo → melodia; `cena.som.fato` toca o número da frase. Timbres vêm do assunto (Fasnacht em basel, zumbido de 60 Hz no electra), nunca genéricos. Toda cena tem de soar diferente porque mostra coisas diferentes.
+
+Som fora do tour (`tour.ambiente(true)`, depois de um gesto, com botão ♪): a mesma música seguindo o mapa do visitante, mais baixa, dormindo após 60 s parada.
+
+### 6. Testar
+Copiar `assets/tour.test.ts`, expor `window.tour`, `window.som`, `window.__estado()`, `window.__roteiro` e `window.__camera(cam)`; ajustar as câmeras do teste do zoom ao site e rodar com `TOUR_URL=http://localhost:… bun test`. Projeto sem Playwright: `bun add -d playwright@1.62.0 && bunx playwright install chromium`. Sempre o chromium dele, nunca `channel: "chrome"`. Além da suíte:
+- uma captura por cena em 1280 × 800 e 390 × 844, olhada uma a uma: o lugar citado está visível, fora da legenda e das faixas?
+- uma passada em tempo real (sem `rapido`), sem erro no console e com a duração medida;
+- o pico do som por cena: acima de 0,005 e abaixo de 1. Avisar que **de ouvido ninguém conferiu** até o usuário ouvir.
+
+### 7. Entregar
+`design/tour.md` no projeto: regras, cenas (tempo, câmera, frase), números e conferência, som. Link compartilhável `/tour/` (página que redireciona para `?tour=1`, com og:title e og:image). Commit, push, publicação e entrada na vitrine do rodado (`/plataformas/<nome>`, carrossel da home, thumb) só quando pedidos.
+
+## Público
+Kicker e frases citam a instituição (INPE, ANEEL, IBGE), nunca a ferramenta (DuckDB, lake, SQL). Nada de endpoint, URL de raspagem ou nome do usuário em `tour.md`, página ou repo. Links em aba nova.
+
+## Lições pagas
+- Clicar no mapa pausava e abria ficha escondida, e o tour parecia congelado (electra): por isso a trava total.
+- Foco no ✕ fazia o espaço sair em vez de pausar: no motor, espaço é sempre pausa.
+- AudioContext só nasce dentro do clique; `?tour=1` mostra convite e sai do endereço, senão recarregar repete o filme.
+- `setTimeout` para tempo de cena dessincroniza na pausa e na aba escondida: tudo anda no relógio do motor.
+- "Pior seca da série" era falso (2017 foi mais baixo): superlativo exige conferir a série inteira.
+- Ano incompleto não entra na frase nem na série (chao: 2026 parcial, e a previsão de 2025–2026 pinta a UF inteira).
+- No celular, a legenda cobre o alvo: a câmera desconta as faixas e a legenda.
