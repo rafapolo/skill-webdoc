@@ -9,6 +9,7 @@ Irmã da [platonizar](https://github.com/rafapolo/skill-platonizar): a webdoc fa
 - **Até 120 s**, com faixas de cinema, legenda curta e câmera que não para. O teto é conferido em código.
 - **Fatos próprios.** Cada número é calculado dos dados, conferido por uma segunda via e buscado na web. Se não aparece publicado, fica registrado "não achei publicado", nunca "inédito".
 - **Números vivos.** A legenda conta os dados carregados na página, e o motor recusa algarismo digitado à mão.
+- **Canto**: ▶ Tour · Sobre · ♪ · PT|EN, nessa ordem, em cima à direita; some durante o filme.
 - **Cliques travados.** Durante o filme só valem Esc (sair), espaço (pausar) e M (som). Esc devolve o site como estava.
 - **Música gerada na hora**, sem arquivo e sem voz:
   - os elementos à vista são a partitura, e a classe de cada um escolhe o timbre;
@@ -40,6 +41,8 @@ skills/webdoc/
 │   ├── tour.js           motor: relógio único, moldura, trava, câmera, conferidor do roteiro
 │   ├── som.js            motor de som: elementos à vista, zoom, fatos
 │   ├── tour.css          a moldura; cores e letras em variáveis
+│   ├── canto.html        ▶ Tour · Sobre · ♪ · PT|EN, a ordem do canto
+│   ├── canto.css         o ▶ Tour e o ♪ sobre a base da platonizar
 │   ├── demo.html         demonstração, com dados falsos
 │   ├── demo.js           exemplo de adaptador e de tema sonoro
 │   └── tour.test.ts      suíte-gabarito

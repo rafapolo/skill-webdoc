@@ -1,0 +1,11 @@
+<!-- Gabarito do canto de cima com o tour (molde: electra = petroleo). Ordem fixa: ▶ Tour · Sobre · ♪ · PT|EN.
+     A base (posição, Sobre, PT|EN, 44 px no celular) é da platonizar (assets/canto.html e plataforma.css);
+     aqui entram o ▶ Tour antes do Sobre e o ♪ depois dele. Os dois nascem escondidos: o site mostra o ▶ Tour
+     quando o roteiro passa (tour.invalido falso) e o ♪ quando liga o som ambiente.
+     data-t / data-ta: chaves do i18n (texto / aria-label). Estilo em canto.css. -->
+<div id="canto">
+  <button type="button" id="btTour" hidden data-ta="tour_rot" aria-label="Tour de 2 minutos"><span data-t="tour_bt">▶ Tour</span></button>
+  <button type="button" id="btNotas" aria-expanded="false" aria-controls="notas" data-t="sobre_bt">Sobre</button>
+  <button type="button" id="btSom" class="mudo" data-ta="som_bt" aria-label="Som do mapa (M)" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="corta" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  <div id="linguas" role="group" data-ta="lingua" aria-label="Idioma"><button type="button" data-l="pt" lang="pt-BR" aria-pressed="true">PT</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div>
+</div>

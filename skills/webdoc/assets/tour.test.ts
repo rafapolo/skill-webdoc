@@ -60,6 +60,20 @@ for (const l of ["pt", "en"]) test(`visto até o fim em ${l}: todas as cenas e l
   expect(await estadoSemCamera(pg)).toEqual(antes);
 }), 90000);
 
+test("canto: ▶ Tour · Sobre · ♪ · PT|EN, nessa ordem e na mesma linha; some durante o filme", () => com("", async (pg) => {
+  if (!(await roda<boolean>(pg, "!!document.querySelector('#canto')"))) return;   // site sem o canto da platonizar
+  const canto = await roda<{ id: string; x: number; y: number }[]>(pg, `[...document.querySelectorAll('#canto > *')].filter((e) => e.getBoundingClientRect().width)
+    .map((e) => { const r = e.getBoundingClientRect(); return { id: e.id, x: r.left, y: Math.round(r.top + r.height / 2) }; })`);
+  const ordem = ["btTour", "btNotas", "btSom", "linguas"], vistos = canto.map((c) => c.id).filter((id) => ordem.includes(id));
+  expect(vistos[0]).toBe("btTour");   // o ▶ Tour sempre primeiro, à esquerda do Sobre
+  expect(vistos).toEqual(ordem.filter((id) => vistos.includes(id)));
+  expect(canto.map((c) => c.x)).toEqual([...canto.map((c) => c.x)].sort((a, b) => a - b));
+  expect(Math.max(...canto.map((c) => c.y)) - Math.min(...canto.map((c) => c.y))).toBeLessThanOrEqual(1);
+  await roda(pg, "window.tour.iniciar()");
+  await pg.waitForTimeout(300);
+  expect(await roda<boolean>(pg, "getComputedStyle(document.querySelector('#canto')).display === 'none'")).toBe(true);
+}), 30000);
+
 test("trava: clique, arrasto, rolagem e seta não mexem em nada; Esc devolve tudo", () => com("", async (pg) => {
   const antes = await estado(pg);
   await roda(pg, "window.__cliques = 0; document.addEventListener('click', e => { if (!e.target.closest('#tour-botoes')) window.__cliques++; })");

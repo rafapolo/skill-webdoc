@@ -17,7 +17,8 @@ Um filme curto, dentro do próprio site, que conta o que aqueles dados mostram e
 | aprovação | uma parada só, no roteiro. Depois dela, seguir até o tour testado |
 | cliques | tudo travado; valem só Esc (sai), espaço (pausa) e M (som), e os três botões deles |
 | som | Web Audio, sem arquivo e sem voz: elementos à vista + zoom + um evento por número, com timbres do tema |
-| idiomas | pt e en em toda cena, mais os que o site já tiver |
+| canto | em cima à direita, nesta ordem: **▶ Tour** (destaque) · **Sobre** · **♪** (só ícone, tecla M) · **PT\|EN**. A base (Sobre, PT\|EN, 44 px no celular) é da platonizar; o ▶ Tour e o ♪ são daqui (`assets/canto.html`, `canto.css`). O ▶ Tour só aparece se o roteiro passou; durante o filme `body.em-tour` esconde o canto |
+| idiomas | pt e en em toda cena, mais os que o site já tiver. `?lang=en` abre o tour em inglês: o link compartilhado vai no idioma de quem mandou |
 | motor | copiar `assets/`; nunca importar de outro projeto. Não migrar tours no ar sem pedido |
 
 ## Passos
@@ -41,7 +42,7 @@ Descartar o que divergir entre as vias sem explicação. Anotar o descarte e o m
 **PARE aqui** e use AskUserQuestion: quais fatos entram, em que ordem, e o tom musical proposto, com a recomendação primeiro e o porquê. Mostrar o roteiro no próprio diálogo (`preview`). Sem resposta, não escrever câmera nem som.
 
 ### 4. Moldura, trava e câmera
-Copiar `assets/{tour.js,som.js,tour.css}` para o projeto e escrever o adaptador (contrato no topo de `tour.js`, exemplo em `demo.js`; para MapLibre, `tour-petroleo.js` em `references/exemplos.md`). Cores e letras do site nas variáveis do CSS.
+Copiar `assets/{tour.js,som.js,tour.css,canto.css}` para o projeto, pôr o ▶ Tour e o ♪ no canto como em `assets/canto.html` e escrever o adaptador (contrato no topo de `tour.js`, exemplo em `demo.js`; para MapLibre, `tour-petroleo.js` em `references/exemplos.md`). Cores e letras do site nas variáveis do CSS.
 - **Números** no texto como `{chave}`, `{chave|1}` ou `{chave|ano}`, resolvidos por `valores()` contando os dados carregados. O motor recusa algarismo digitado; anos passam, e cifra citada de artigo vai em `literais` com a fonte em `achados.md`, e também hora, unidade e duração fixas ("4h", "800 kV"). Roteiro recusado devolve `tour.invalido`: o site esconde o botão e segue funcionando.
 - **Câmera**: cada cena voa até o alvo (≤ 4,5 s) e deriva até o fim; nunca parada. `arco` sobe no meio do voo. Afinar por captura com `tour.mostra(i)`; os fatos não mudam nessa fase.
 - **Zoom de tela pequena** é conta do adaptador: o roteiro é escrito para 1280 × 800 e desconta `log2(min(w/1280, h/800))`.

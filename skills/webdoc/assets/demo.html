@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demo do tour</title><link rel="icon" href="data:,"><link rel="stylesheet" href="tour.css">
-<style>html,body{margin:0;height:100%;background:#121211;color:#efe6d2;font-family:system-ui}canvas{position:fixed;inset:0;width:100%;height:100%}header{position:fixed;top:12px;left:12px}body.em-tour header{opacity:0}</style></head>
-<body><canvas id="c"></canvas><header><button id="btTour">▶ Tour</button> <button id="btCamada" aria-pressed="false">Camada</button> <span id="cliques">0</span></header>
+<title>Demo do tour</title><link rel="icon" href="data:,"><link rel="stylesheet" href="tour.css"><link rel="stylesheet" href="canto.css">
+<style>html,body{margin:0;height:100%;background:#121211;color:#efe6d2;font-family:system-ui}canvas{position:fixed;inset:0;width:100%;height:100%}header{position:fixed;top:12px;left:12px}body.em-tour header{opacity:0}:root{--accent:#d9a441;--vidro:#1c1c1a;--rule:#4a4740;--ink:#efe6d2;--ink3:#a49d8d;--fundo:#121211}#canto{--ctl:30px;position:fixed;top:12px;right:12px;display:flex;gap:6px}#canto>*{height:var(--ctl);border-radius:999px}#btNotas,#linguas button{background:var(--vidro);color:var(--ink);border:1px solid var(--rule)}</style></head>
+<body><canvas id="c"></canvas><div id="canto"><button type="button" id="btTour">▶ Tour</button><button type="button" id="btNotas" aria-expanded="false">Sobre</button><button type="button" id="btSom" class="mudo" aria-label="Som do mapa (M)" aria-pressed="false">♪</button><div id="linguas" role="group" aria-label="Idioma"><button type="button" aria-pressed="true">PT</button><button type="button" aria-pressed="false">EN</button></div></div><header><button id="btCamada" aria-pressed="false">Camada</button> <span id="cliques">0</span></header>
 <script src="tour.js"></script><script src="som.js"></script><script src="demo.js"></script></body></html>
