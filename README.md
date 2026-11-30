@@ -65,8 +65,16 @@ Para ver a demo: `bun run demo` e abra `/demo.html?tour=1`.
 
 ## Limites
 
-- A demo usa canvas 2D. O adaptador ainda não foi exercitado num site MapLibre ou three.js.
+- A demo usa canvas 2D. O adaptador já rodou num site MapLibre com camada three.js ([petroleo](https://github.com/rafapolo/petroleo)), com WebGL por software; falta celular de verdade.
 - Os testes garantem que há som e que ele não estoura. Se a música é boa, só o ouvido diz.
+
+## Feito com a skill
+
+| tour | sobre |
+|---|---|
+| [Petróleo](https://rafapolo.github.io/petroleo/tour/) | o petróleo e o gás do Brasil em cerca de 92 s: poços abandonados, o pré-sal, a órbita em Búzios, os leilões, os royalties e as aves |
+
+O motor (`tour.js` e `som.js`) foi copiado sem mudança; só [`tour-petroleo.js`](https://github.com/rafapolo/petroleo/blob/main/tour-petroleo.js) e as variáveis do CSS são do site.
 
 ## Webdocs que deram origem à skill
 
@@ -81,4 +89,4 @@ Para ver a demo: `bun run demo` e abra `/demo.html?tour=1`.
 | [Electra](https://rodado.xyz/plataformas/electra/?tour=pt) | o sistema elétrico brasileiro |
 | [Basel](https://rafapolo.github.io/basel/?tour=1) | um ano da cidade em 2 minutos, em 3D |
 
-Eles são anteriores e variam em duração, ponteiro e trava; a skill fixa as regras daqui em diante.
+Estes são anteriores e variam em duração, ponteiro e trava; a skill fixa as regras daqui em diante.

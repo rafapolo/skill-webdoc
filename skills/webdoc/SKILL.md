@@ -1,6 +1,6 @@
 ---
 name: webdoc
-description: Cria um webdoc, o tour cinematográfico de até 2 minutos de um site de dados (mapa, 3D, grafo, mural), com fatos calculados e conferidos, câmera de cinema, cliques travados e música gerada na hora a partir dos elementos na tela e do zoom. Use quando o usuário pedir webdoc, tour, tour cinematográfico, filme de 2 min, "?tour=1", ou som/áudio gerado dos dados para um site como chao, rios-do-brasil, cantography, geoglifos, basel, brasiliana, electra ou o atlas do tocador, e ao refazer o roteiro ou o som de um tour existente.
+description: Cria um webdoc, o tour cinematográfico de até 2 minutos de um site de dados (mapa, 3D, grafo, mural), com fatos calculados e conferidos, câmera de cinema, cliques travados e música gerada na hora a partir dos elementos na tela e do zoom. Use quando o usuário pedir webdoc, tour, tour cinematográfico, filme de 2 min, "?tour=1", ou som/áudio gerado dos dados para um site como petroleo, chao, rios-do-brasil, cantography, geoglifos, basel, brasiliana, electra ou o atlas do tocador, e ao refazer o roteiro ou o som de um tour existente.
 ---
 
 # webdoc
@@ -41,7 +41,7 @@ Descartar o que divergir entre as vias sem explicação. Anotar o descarte e o m
 **PARE aqui** e use AskUserQuestion: quais fatos entram, em que ordem, e o tom musical proposto, com a recomendação primeiro e o porquê. Mostrar o roteiro no próprio diálogo (`preview`). Sem resposta, não escrever câmera nem som.
 
 ### 4. Moldura, trava e câmera
-Copiar `assets/{tour.js,som.js,tour.css}` para o projeto e escrever o adaptador (contrato no topo de `tour.js`, exemplo em `demo.js`). Cores e letras do site nas variáveis do CSS.
+Copiar `assets/{tour.js,som.js,tour.css}` para o projeto e escrever o adaptador (contrato no topo de `tour.js`, exemplo em `demo.js`; para MapLibre, `tour-petroleo.js` em `references/exemplos.md`). Cores e letras do site nas variáveis do CSS.
 - **Números** no texto como `{chave}`, `{chave|1}` ou `{chave|ano}`, resolvidos por `valores()` contando os dados carregados. O motor recusa algarismo digitado; anos passam, e cifra citada de artigo vai em `literais` com a fonte em `achados.md`, e também hora, unidade e duração fixas ("4h", "800 kV"). Roteiro recusado devolve `tour.invalido`: o site esconde o botão e segue funcionando.
 - **Câmera**: cada cena voa até o alvo (≤ 4,5 s) e deriva até o fim; nunca parada. `arco` sobe no meio do voo. Afinar por captura com `tour.mostra(i)`; os fatos não mudam nessa fase.
 - **Zoom de tela pequena** é conta do adaptador: o roteiro é escrito para 1280 × 800 e desconta `log2(min(w/1280, h/800))`.
