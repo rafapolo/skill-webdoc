@@ -2,6 +2,8 @@
 
 Skill para agentes de código (Claude Code e compatíveis com `SKILL.md`) que transforma um site de dados, seja mapa, cena 3D, grafo ou mural, num **webdoc**: um filme de até 2 minutos que roda dentro do próprio site e conta o que aqueles dados mostram.
 
+Irmã da [platonizar](https://github.com/rafapolo/skill-platonizar): a webdoc faz o filme; a platonizar faz a plataforma em volta dele (o canto onde fica o ▶ Tour, o celular, o build, os testes).
+
 ## O que sai
 
 - **Até 120 s**, com faixas de cinema, legenda curta e câmera que não para. O teto é conferido em código.
