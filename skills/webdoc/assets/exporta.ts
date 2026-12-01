@@ -26,7 +26,9 @@ if (Bun.spawnSync(["ffmpeg", "-version"]).exitCode !== 0) { console.error("falta
 
 const tmp = mkdtempSync(join(tmpdir(), "webdoc-"));
 // sem gesto de verdade num navegador sem tela: libera o áudio e mantém o relógio andando
-const nav = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required", "--disable-background-timer-throttling", "--disable-renderer-backgrounding"] });
+// e com a placa de vídeo: em software (o padrão sem tela), um mapa WebGL em 1920×1080 anda abaixo de 1 quadro/s e o filme atrasa
+const gpu = process.platform === "darwin" ? ["--use-angle=metal"] : process.platform === "win32" ? ["--use-angle=d3d11"] : ["--use-angle=vulkan", "--enable-features=Vulkan"];
+const nav = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--ignore-gpu-blocklist", "--enable-gpu-rasterization", ...gpu] });
 try {
   const ctx = await nav.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, serviceWorkers: "block" });
   const pg = await ctx.newPage(), erros: string[] = [];
@@ -71,6 +73,8 @@ try {
     espera();
   })`);
   const total = await pg.evaluate("window.tour.total()") as number;
+  const fpsReal = await pg.evaluate(`new Promise(ok => { let n = 0; const t0 = performance.now(); const f = () => { n++; performance.now() - t0 < 1000 ? requestAnimationFrame(f) : ok(n); }; requestAnimationFrame(f); })`) as number;
+  if (fpsReal < 20) console.warn(`\naviso: a página roda a ${fpsReal} quadros/s; abaixo de ~20 o filme sai engasgado (sem GPU? tente um --tamanho menor)`);
   process.stdout.write(`gravando ${Math.round(total / 1000)} s em ${W}×${H}… `);
   await pg.waitForFunction("!window.tour.ativo()", null, { timeout: total + 60_000, polling: 250 });
   await pg.waitForTimeout(1800);                // a cadência final e a saída das faixas
