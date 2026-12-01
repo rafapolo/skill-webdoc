@@ -1,7 +1,8 @@
 <!-- Gabarito do canto de cima com o tour (molde: electra = petroleo). Ordem fixa: ▶ Tour · Sobre · ♪ · PT|EN.
      A base (posição, Sobre, PT|EN, 44 px no celular) é da platonizar (assets/canto.html e plataforma.css);
      aqui entram o ▶ Tour antes do Sobre e o ♪ depois dele. Os dois nascem escondidos: o site mostra o ▶ Tour
-     quando o roteiro passa (tour.invalido falso) e o ♪ quando liga o som ambiente.
+     quando o roteiro passa (tour.invalido falso); o ♪ o próprio motor mostra e liga (tour.js, onde há Web Audio):
+     é o som fora do tour, desligado ao abrir, tecla M.
      data-t / data-ta: chaves do i18n (texto / aria-label). Estilo em canto.css. -->
 <div id="canto">
   <button type="button" id="btTour" hidden data-ta="tour_rot" aria-label="Tour de 2 minutos"><span data-t="tour_bt">▶ Tour</span></button>

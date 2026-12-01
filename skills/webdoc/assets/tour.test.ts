@@ -117,6 +117,20 @@ test("som: soa sem estourar, pausa suspende, ♪ silencia e lembra", () => com("
   expect(await roda<number>(pg, "som.pico()")).toBeGreaterThan(0.001);
 }), 30000);
 
+test("♪ do canto: liga o som fora do tour, mais baixo que o filme, e M desliga", () => com("", async (pg) => {
+  expect(await pg.locator("#btSom").isVisible()).toBe(true);
+  expect(await pg.getAttribute("#btSom", "aria-pressed")).toBe("false");
+  await pg.click("#btSom");
+  expect(await pg.getAttribute("#btSom", "aria-pressed")).toBe("true");
+  expect(await roda<boolean>(pg, "tour.somAmbiente()")).toBe(true);
+  let max = 0;
+  for (let i = 0; i < 15; i++) { await pg.waitForTimeout(150); max = Math.max(max, await roda<number>(pg, "som.pico()")); }
+  expect(max).toBeGreaterThan(0.001); expect(max).toBeLessThan(1);
+  await pg.keyboard.press("m");
+  expect(await pg.getAttribute("#btSom", "aria-pressed")).toBe("false");
+  expect(await roda<boolean>(pg, "tour.somAmbiente()")).toBe(false);
+}), 30000);
+
 test("a música sai do que está à vista e o zoom abre as camadas; o mesmo lugar soa igual", () => com("", async (pg) => {
   if (!(await roda<boolean>(pg, "!!window.__camera"))) return;   // gancho do projeto: __camera(cam) põe a câmera
   await roda(pg, "tour.ambiente(true)");

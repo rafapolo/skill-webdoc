@@ -18,6 +18,7 @@ Um filme curto, dentro do próprio site, que conta o que aqueles dados mostram e
 | cliques | tudo travado; valem só Esc (sai), espaço (pausa) e M (som), e os três botões deles |
 | som | Web Audio, sem arquivo e sem voz: elementos à vista + zoom + um evento por número, com timbres do tema |
 | canto | em cima à direita, nesta ordem: **▶ Tour** (destaque) · **Sobre** · **♪** (só ícone, tecla M) · **PT\|EN**. A base (Sobre, PT\|EN, 44 px no celular) é da platonizar; o ▶ Tour e o ♪ são daqui (`assets/canto.html`, `canto.css`). O ▶ Tour só aparece se o roteiro passou; durante o filme `body.em-tour` esconde o canto |
+| som fora do tour | obrigatório: o ♪ do canto liga a música do tema seguindo o mapa do visitante, sem precisar do tour. Desligado ao abrir (o AudioContext só nasce no clique), mais baixo que o filme, dorme 60 s após a câmera parar e acorda quando ela mexe; M liga e desliga fora do tour (fora de campos de texto); ligado, volta sozinho depois do filme. O motor faz tudo isso se o `#btSom` existir |
 | idiomas | pt e en em toda cena, mais os que o site já tiver. `?lang=en` abre o tour em inglês: o link compartilhado vai no idioma de quem mandou |
 | motor | copiar `assets/`; nunca importar de outro projeto. Não migrar tours no ar sem pedido |
 
@@ -52,16 +53,23 @@ Copiar `assets/{tour.js,som.js,tour.css,canto.css}` para o projeto, pôr o ▶ T
 ### 5. Som: a tela é a partitura
 Ler `references/som.md` antes de escrever o tema. Em resumo: `elementos()` devolve o que está à vista com classe e posição; cada classe tem timbre em `vozes`; o zoom abre cama → ritmo → baixo → melodia; `cena.som.fato` toca o número da frase. Timbres vêm do assunto (Fasnacht em basel, zumbido de 60 Hz no electra), nunca genéricos. Toda cena tem de soar diferente porque mostra coisas diferentes.
 
-Som fora do tour (`tour.ambiente(true)`, depois de um gesto, com botão ♪): a mesma música seguindo o mapa do visitante, mais baixa, dormindo após 60 s parada.
+Som fora do tour: é o ♪ do canto, e o motor já o liga (`#btSom` → `tour.ambiente(on)`, `tour.somAmbiente()`). O tema tem de soar bem também com a câmera do visitante, não só nas do roteiro: conferir em 3 ou 4 lugares e zooms livres, além das cenas. Site com tour feito antes desta regra (chao, petroleo…): pôr o ♪ no canto e ligá-lo ao som que já existe, mesma regra.
 
 ### 6. Testar
 Copiar `assets/tour.test.ts`, expor `window.tour`, `window.som`, `window.__estado()`, `window.__roteiro` e `window.__camera(cam)`; ajustar as câmeras do teste do zoom ao site e rodar com `TOUR_URL=http://localhost:… bun test`. Projeto sem Playwright: `bun add -d playwright@1.62.0 && bunx playwright install chromium`. Sempre o chromium dele, nunca `channel: "chrome"`. Além da suíte:
 - uma captura por cena em 1280 × 800 e 390 × 844, olhada uma a uma: o lugar citado está visível, fora da legenda e das faixas?
 - uma passada em tempo real (sem `rapido`), sem erro no console e com a duração medida;
-- o pico do som por cena: acima de 0,005 e abaixo de 1. Avisar que **de ouvido ninguém conferiu** até o usuário ouvir.
+- o pico do som por cena: acima de 0,005 e abaixo de 1. Avisar que **de ouvido ninguém conferiu** até o usuário ouvir;
+- o ♪ fora do tour: aparece, liga no clique, soa mais baixo que o filme, M desliga (teste em `tour.test.ts`).
 
 ### 7. Entregar
 `design/tour.md` no projeto: regras, cenas (tempo, câmera, frase), números e conferência, som. Link compartilhável `/tour/` (página que redireciona para `?tour=1`, com og:title e og:image). Commit, push, publicação e entrada na vitrine do rodado (`/plataformas/<nome>`, carrossel da home, thumb) só quando pedidos.
+
+### 8. Exportar em MP4 (local, quando pedido)
+`bun assets/exporta.ts <url do site> --lang pt --saida tour-pt.mp4` (copiar `exporta.ts` para o projeto ou rodar daqui). Recomendado: **ffmpeg** (`brew install ffmpeg`), que junta imagem e som em H.264 + AAC, 30 fps, `+faststart`. Nada disso vai para a web: o vídeo não entra no repositório nem no site.
+- Grava em tempo real, uma passada só: a imagem vem do screencast do DevTools e o som da saída do Web Audio (`som.fluxo()` → MediaRecorder). A música é agendada pelo relógio do áudio, então só ao vivo imagem e som ficam juntos.
+- Sai sem botões, barra e contagem (`--com-controles` os mantém). `--tamanho 1080x1920` faz a versão vertical, com o layout do celular.
+- Conferir o arquivo: `ffprobe` (duração ≈ `tour.total()`, H.264 + AAC), um quadro por cena (`ffmpeg -ss <s> -frames:v 1`) e o volume (`-af volumedetect`: máximo abaixo de 0 dB e acima de −40 dB).
 
 ## Público
 Kicker e frases citam a instituição (INPE, ANEEL, IBGE), nunca a ferramenta (DuckDB, lake, SQL). Nada de endpoint, URL de raspagem ou nome do usuário em `tour.md`, página ou repo. Links em aba nova.
@@ -69,6 +77,7 @@ Kicker e frases citam a instituição (INPE, ANEEL, IBGE), nunca a ferramenta (D
 ## Lições pagas
 - Clicar no mapa pausava e abria ficha escondida, e o tour parecia congelado (electra): por isso a trava total.
 - Foco no ✕ fazia o espaço sair em vez de pausar: no motor, espaço é sempre pausa.
+- Ler `gain.value` logo após criar o nó devolve o padrão (1) no Firefox: a rampa "do valor atual" começava no volume cheio e estourava (chao, 2026-12). Rampa de volume é `setTargetAtTime`, e o zero inicial, `setValueAtTime(0, 0)`.
 - AudioContext só nasce dentro do clique; `?tour=1` mostra convite e sai do endereço, senão recarregar repete o filme.
 - `setTimeout` para tempo de cena dessincroniza na pausa e na aba escondida: tudo anda no relógio do motor.
 - "Pior seca da série" era falso (2017 foi mais baixo): superlativo exige conferir a série inteira.
