@@ -46,6 +46,7 @@ skills/webdoc/
 │   ├── canto.css         o ▶ Tour e o ♪ sobre a base da platonizar
 │   ├── demo.html         demonstração, com dados falsos
 │   ├── demo.js           exemplo de adaptador e de tema sonoro
+│   ├── exporta.ts        grava o tour em MP4 com som (ffmpeg), fora da web
 │   └── tour.test.ts      suíte-gabarito
 └── references/
     ├── achados.md        gabarito dos fatos
@@ -68,6 +69,30 @@ bun run test
 Para testar um site: exponha os ganchos descritos no `SKILL.md` e rode com `TOUR_URL=http://localhost:PORTA/ bun run test`.
 
 Para ver a demo: `bun run demo` e abra `/demo.html?tour=1`.
+
+## Exportar em MP4
+
+O tour sai como vídeo com som, no seu disco. Nada vai para a web, e o `.gitignore` deixa `*.mp4` fora do repositório.
+
+Requer o **ffmpeg** (recomendado: `brew install ffmpeg` no macOS, `apt install ffmpeg` no Linux) e o chromium do Playwright (`bun run preparar`).
+
+```bash
+# o site servido localmente, com o tour e window.som
+bun skills/webdoc/assets/exporta.ts http://localhost:8000/ --lang pt --saida ~/Desktop/tour-pt.mp4
+```
+
+| opção | padrão | o que faz |
+|---|---|---|
+| `--tamanho LxA` | `1920x1080` | resolução do vídeo em pixels, que é também o tamanho da janela onde o site roda. Exemplos: `1280x720` (leve), `2560x1440` (2K), `3840x2160` (4K, mais lento), `1080x1920` (vertical: reels e stories, com o layout de celular do site) e `1080x1080` (quadrado) |
+| `--lang` | `pt` | idioma das legendas (`en` e os outros do roteiro) |
+| `--saida` | `tour-<lang>.mp4` | arquivo de saída |
+| `--fps` | `30` | quadros por segundo do MP4 |
+| `--crf` | `18` | qualidade do H.264: menor é melhor e maior (16 a 23 é o usual) |
+| `--com-controles` | desligado | mantém os botões, a barra e a contagem do tour na imagem |
+
+Como funciona: o filme roda em tempo real num Chromium sem tela. A imagem sai do screencast do DevTools, quadro a quadro e com o horário de cada um, e o som sai da própria saída do Web Audio (`som.fluxo()`, gravado com MediaRecorder). O ffmpeg junta tudo em H.264 + AAC 192 kbps, com `+faststart`. A música é agendada pelo relógio do áudio, então só uma passada ao vivo mantém imagem e som juntos: um filme de 100 s leva cerca de 100 s para gravar, mais a montagem.
+
+Para conferir: `ffprobe tour-pt.mp4` (a duração deve bater com o tour), um quadro com `ffmpeg -ss 30 -i tour-pt.mp4 -frames:v 1 q.jpg` e o volume com `ffmpeg -i tour-pt.mp4 -af volumedetect -f null -`. Resolução muito acima da tela do computador pesa no mapa (WebGL) e pode derrubar quadros: nesse caso, use `--fps 24` ou uma resolução menor.
 
 ## Limites
 
