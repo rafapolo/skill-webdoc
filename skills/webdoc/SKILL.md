@@ -28,17 +28,31 @@ Um filme curto, dentro do próprio site, que conta o que aqueles dados mostram e
 Que dados a página carrega, como a câmera se move, quais elementos têm classe (fonte de energia, forma jurídica, espécie) e o que há de estado a salvar. Se já existe tour, ler `design/tour.md` dele. Escolher em `references/exemplos.md` os dois tours mais parecidos.
 
 ### 2. Garimpar os fatos → `design/achados.md`
+O fato mais fora da curva nem sempre faz a melhor história. Recorde, máximo e "o mais isolado" chamam atenção, mas uma lista de extremos não tem arco: o espectador não sabe por que um vem depois do outro. Garimpar por **forma de história**, não só por raridade:
+- **tempo**, quando o site tem linha do tempo ou série: quando começou, o antes e o depois, a virada (o ano em que algo ultrapassa, cai ou muda de ritmo), o ritmo em escala humana ("um a cada hora"), o primeiro e o último, o que encolheu sem ninguém notar;
+- **caso típico**: o lugar ou o número mediano que representa o todo, ao lado do extremo que o contradiz;
+- **contraste**: duas medidas do mesmo assunto que discordam (o que se declara × o que se vê; quantos fiéis × quantos templos);
+- **personagem**: um lugar que atravessa o filme e volta em mais de uma cena (a cidade onde a virada aconteceu);
+- **escala humana**: traduzir o número para algo do tamanho de uma pessoa, um dia, uma rua.
+
+Quando houver dimensão tempo, ao menos 1/3 das cenas sai dela. Período incompleto (ano corrente, mês em curso) não entra como ponto da série.
+
 Cerca de 12 candidatos, no gabarito `references/achados.md`. Para cada um, nesta ordem:
 1. escrever a **ordem de grandeza esperada antes** de calcular;
 2. calcular dos dados que a página carrega;
 3. conferir por **outra via** (outra fonte ou outra conta, não a mesma consulta de novo). Com o espelho do rodado, seguir o AGENTS.md dele (`-readonly`, gotchas, `get_metric()`);
 4. buscar na web em pt e en. Achou o número publicado: guardar como contexto ou descartar. Não achou: "não achei publicado" e as buscas feitas. Na busca vai só o assunto, nunca nome do usuário ou do projeto;
-5. dizer **por que merece ser contado** em uma linha. Curiosidade sem consequência não entra.
+5. dizer **por que merece ser contado** em uma linha (o "e daí?"), e que forma de história ele é: tempo, típico, contraste, personagem, extremo. Curiosidade sem consequência não entra.
 
 Descartar o que divergir entre as vias sem explicação. Anotar o descarte e o motivo.
 
 ### 3. Roteiro, e PARAR
 8 a 10 cenas, com arco: abertura (o todo) → estranheza → três ou quatro fatos que escalam, do lugar ao país ou o contrário → virada → fecho que devolve o mapa. Uma ideia por cena, frase de até ~130 caracteres, kicker `lugar · ano · instituição`.
+- **Tensão → virada → desfecho**: o filme pergunta algo cedo e responde no fim; a virada é um fato que muda o sentido dos anteriores.
+- **Cada cena responde "e daí?" e passa a vez**: a frase termina onde a próxima começa (mesmo lugar, mesmo ano, mesma pergunta). Cena que pode trocar de lugar com qualquer outra está sobrando.
+- **Tempo anda numa direção**: as cenas de tempo vão em ordem, e a linha do tempo do site aparece na tela enquanto anda, não só o ano na frase.
+- **Extremo é tempero**: no máximo dois por filme, e cada um ao lado do caso típico que ele contradiz.
+- Na tabela de roteiro, uma coluna diz a forma de cada cena; se todas forem "extremo", refazer.
 
 **PARE aqui** e use AskUserQuestion: quais fatos entram, em que ordem, e o tom musical proposto, com a recomendação primeiro e o porquê. Mostrar o roteiro no próprio diálogo (`preview`). Sem resposta, não escrever câmera nem som.
 
