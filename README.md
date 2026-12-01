@@ -23,6 +23,7 @@ Irmã da [platonizar](https://github.com/rafapolo/skill-platonizar): a webdoc fa
 2. Propõe um roteiro de 8 a 10 cenas e **para para você aprovar**. É a única parada.
 3. Monta moldura, câmera e som, e testa em navegador de verdade.
 4. Entrega o tour com `design/achados.md` e `design/tour.md`. Publica só se você pedir.
+5. Se você pedir, exporta o filme em MP4, com som, pelo `assets/exporta.ts` e o ffmpeg. Fica no seu disco, fora da web.
 
 ## Instalar
 
