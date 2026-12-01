@@ -80,7 +80,7 @@ Copiar `assets/tour.test.ts`, expor `window.tour`, `window.som`, `window.__estad
 `design/tour.md` no projeto: regras, cenas (tempo, câmera, frase), números e conferência, som. Link compartilhável `/tour/` (página que redireciona para `?tour=1`, com og:title e og:image). Commit, push, publicação e entrada na vitrine do rodado (`/plataformas/<nome>`, carrossel da home, thumb) só quando pedidos.
 
 ### 8. Exportar em MP4 (local, quando pedido)
-`bun assets/exporta.ts <url do site> --lang pt --saida tour-pt.mp4` (copiar `exporta.ts` para o projeto ou rodar daqui). Recomendado: **ffmpeg** (`brew install ffmpeg`), que junta imagem e som em H.264 + AAC, 30 fps, `+faststart`. Nada disso vai para a web: o vídeo não entra no repositório nem no site.
+`bun assets/exporta.ts <url do site> --lang pt --saida tour-pt.mp4` (copiar `exporta.ts` para o projeto ou rodar daqui). Recomendado: **ffmpeg** (`brew install ffmpeg`). O MP4 sai para a web: H.264 high, `yuv420p`, AAC 128 kbps, `+faststart`, em duas passadas e abaixo de `--max-mb` (80 por padrão); `--web arquivo.mp4` só recomprime um que já existe. Nada disso vai para a web: o vídeo não entra no repositório nem no site.
 - Grava em tempo real, uma passada só: a imagem vem do screencast do DevTools e o som da saída do Web Audio (`som.fluxo()` → MediaRecorder). A música é agendada pelo relógio do áudio, então só ao vivo imagem e som ficam juntos.
 - Sai sem botões, barra e contagem (`--com-controles` os mantém). `--tamanho 1080x1920` faz a versão vertical, com o layout do celular.
 - Conferir o arquivo: `ffprobe` (duração ≈ `tour.total()`, H.264 + AAC), um quadro por cena (`ffmpeg -ss <s> -frames:v 1`) e o volume (`-af volumedetect`: máximo abaixo de 0 dB e acima de −40 dB).

@@ -7,8 +7,13 @@
    passada ao vivo mantém imagem e som juntos, e as transições de CSS (legenda, faixas) andam
    no tempo certo.
 
-     bun exporta.ts http://localhost:8000/ [--lang pt] [--saida tour.mp4] [--tamanho 1920x1080] [--fps 30] [--crf 18] [--com-controles]
+     bun exporta.ts http://localhost:8000/ [--lang pt] [--saida tour.mp4] [--tamanho 1920x1080] [--fps 30] [--max-mb 80] [--com-controles]
      --tamanho 1080x1920   versão vertical (reels, stories): o layout do celular, se o site tiver
+     bun exporta.ts --web gravado.mp4 [--saida web.mp4] [--max-mb 80]   só recomprime um MP4 que já existe
+
+   O MP4 sai pronto para a web: H.264 high, yuv420p, AAC 128 kbps, +faststart, em duas passadas, com a
+   taxa no teto de qualidade da resolução (~0,1 bit por pixel por quadro) e nunca acima de --max-mb.
+   Antes disso, a gravação vira um mestre quase sem perda, num diretório temporário.
 
    Precisa do ffmpeg (brew install ffmpeg · apt install ffmpeg) e do chromium do Playwright
    (bunx playwright install chromium; nunca channel:"chrome"). A página expõe window.tour e window.som. */
@@ -19,10 +24,41 @@ import { join } from "node:path";
 
 const args = process.argv.slice(2), opc = (k: string, d: string) => { const i = args.indexOf("--" + k); return i >= 0 ? args[i + 1] : d; };
 const url = args.find((a) => /^(https?|file):/.test(a));
-if (!url) { console.error("uso: bun exporta.ts <url do site> [--lang pt] [--saida tour.mp4] [--tamanho 1920x1080] [--fps 30] [--crf 18]"); process.exit(1); }
-const lang = opc("lang", "pt"), saida = opc("saida", `tour-${lang}.mp4`), fps = +opc("fps", "30"), crf = opc("crf", "18");
-const [W, H] = opc("tamanho", "1920x1080").split("x").map(Number);
+const maxMB = +opc("max-mb", "80");
 if (Bun.spawnSync(["ffmpeg", "-version"]).exitCode !== 0) { console.error("falta o ffmpeg: brew install ffmpeg (macOS) ou apt install ffmpeg (Linux)"); process.exit(1); }
+
+const sonda = (arq: string) => {
+  const o = JSON.parse(Bun.spawnSync(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate:format=duration", "-of", "json", arq]).stdout.toString());
+  const [n, d] = o.streams[0].r_frame_rate.split("/").map(Number);
+  return { w: o.streams[0].width as number, h: o.streams[0].height as number, fps: n / (d || 1), dur: +o.format.duration };
+};
+/* mestre → MP4 para a web, abaixo de maxMB. Duas passadas acertam o tamanho; a taxa é a menor entre
+   o teto de qualidade (0,1 bit/pixel/quadro: ~6,2 Mbps em 1080p30, mais que isso não se vê) e o
+   orçamento (maxMB, com 4% de folga para o contêiner, menos o áudio). */
+function paraWeb(mestre: string, saida: string, dir: string) {
+  const { w, h, fps: f, dur } = sonda(mestre), audio = 128;
+  const teto = Math.round(w * h * f * 0.1 / 1000), orcamento = Math.floor(maxMB * 8000 * 0.96 / dur) - audio;
+  const kbps = Math.min(teto, orcamento);
+  if (kbps < 800) console.warn(`aviso: ${kbps} kbps para ${w}×${h} em ${dur.toFixed(0)} s sai borrado; suba --max-mb ou baixe --tamanho`);
+  const log = join(dir, "x264"), v = ["-vf", "scale=out_range=tv,format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-profile:v", "high",
+    "-b:v", `${kbps}k`, "-maxrate", `${Math.round(kbps * 1.5)}k`, "-bufsize", `${kbps * 2}k`, "-g", String(Math.round(f * 2)), "-passlogfile", log];
+  for (const [passo, fim] of [["1", ["-an", "-f", "mp4", "/dev/null"]], ["2", ["-c:a", "aac", "-b:a", `${audio}k`, "-ar", "48000", "-ac", "2", "-movflags", "+faststart", saida]]] as const) {
+    const ff = Bun.spawnSync(["ffmpeg", "-y", "-loglevel", "error", "-i", mestre, ...v, "-pass", passo, ...fim]);
+    if (ff.exitCode !== 0) throw new Error(`ffmpeg (passada ${passo}) falhou:\n` + ff.stderr.toString());
+  }
+  const mb = Bun.file(saida).size / 1e6;
+  console.log(`${saida}: ${sonda(saida).dur.toFixed(1)} s, ${w}×${h}, ${kbps} kbps, ${mb.toFixed(1)} MB (teto ${maxMB} MB)`);
+  if (mb > maxMB) throw new Error(`saiu com ${mb.toFixed(1)} MB, acima de ${maxMB}`);
+}
+
+if (args.includes("--web")) {   // só recomprimir um MP4 que já existe
+  const ent = args[args.indexOf("--web") + 1], tmpW = mkdtempSync(join(tmpdir(), "webdoc-"));
+  try { paraWeb(ent, opc("saida", ent.replace(/\.mp4$/, "") + "-web.mp4"), tmpW); } finally { rmSync(tmpW, { recursive: true, force: true }); }
+  process.exit(0);
+}
+if (!url) { console.error("uso: bun exporta.ts <url do site> [--lang pt] [--saida tour.mp4] [--tamanho 1920x1080] [--fps 30] [--max-mb 80]\n     bun exporta.ts --web gravado.mp4 [--saida web.mp4] [--max-mb 80]"); process.exit(1); }
+const lang = opc("lang", "pt"), saida = opc("saida", `tour-${lang}.mp4`), fps = +opc("fps", "30");
+const [W, H] = opc("tamanho", "1920x1080").split("x").map(Number);
 
 const tmp = mkdtempSync(join(tmpdir(), "webdoc-"));
 // sem gesto de verdade num navegador sem tela: libera o áudio e mantém o relógio andando
@@ -89,14 +125,14 @@ try {
   const lista = quadros.map((q, i) => `file '${q.arq}'\nduration ${((quadros[i + 1]?.t ?? q.t + 1 / fps) - q.t).toFixed(4)}`).join("\n") + `\nfile '${quadros.at(-1)!.arq}'\n`;
   writeFileSync(join(tmp, "quadros.txt"), lista);
   console.log(`${quadros.length} quadros; montando com o ffmpeg…`);
+  const mestre = join(tmp, "mestre.mp4");
   const ff = Bun.spawnSync(["ffmpeg", "-y", "-loglevel", "error",
     "-f", "concat", "-safe", "0", "-i", join(tmp, "quadros.txt"), "-i", join(tmp, "som.webm"),
     "-vf", `fps=${fps},scale=${W}:${H}:flags=lanczos,format=yuv420p`,
-    "-c:v", "libx264", "-preset", "slow", "-crf", crf, "-tune", "animation",
-    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", "-movflags", "+faststart", saida]);
+    "-c:v", "libx264", "-preset", "fast", "-crf", "12",
+    "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", mestre]);
   if (ff.exitCode !== 0) throw new Error("ffmpeg falhou:\n" + ff.stderr.toString());
-  const dur = Bun.spawnSync(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", saida]).stdout.toString().trim();
-  console.log(`${saida}: ${(+dur).toFixed(1)} s, ${(Bun.file(saida).size / 1e6).toFixed(1)} MB`);
+  paraWeb(mestre, saida, tmp);
 } finally {
   await nav.close();
   rmSync(tmp, { recursive: true, force: true });

@@ -72,7 +72,7 @@ Para ver a demo: `bun run demo` e abra `/demo.html?tour=1`.
 
 ## Exportar em MP4
 
-O tour sai como vídeo com som, no seu disco. Nada vai para a web, e o `.gitignore` deixa `*.mp4` fora do repositório.
+O tour sai como vídeo com som, pronto para subir num site ou numa rede: H.264 high, `yuv420p`, AAC 128 kbps e `+faststart` (começa a tocar antes de baixar inteiro), **abaixo de 80 MB** por padrão. O arquivo fica no seu disco; o `.gitignore` deixa `*.mp4` fora do repositório.
 
 Requer o **ffmpeg** (recomendado: `brew install ffmpeg` no macOS, `apt install ffmpeg` no Linux) e o chromium do Playwright (`bun run preparar`).
 
@@ -87,10 +87,11 @@ bun skills/webdoc/assets/exporta.ts http://localhost:8000/ --lang pt --saida ~/D
 | `--lang` | `pt` | idioma das legendas (`en` e os outros do roteiro) |
 | `--saida` | `tour-<lang>.mp4` | arquivo de saída |
 | `--fps` | `30` | quadros por segundo do MP4 |
-| `--crf` | `18` | qualidade do H.264: menor é melhor e maior (16 a 23 é o usual) |
+| `--max-mb` | `80` | teto do arquivo em MB. A taxa é a menor entre o orçamento (o teto dividido pela duração) e o teto de qualidade da resolução (~6,2 Mbps em 1080p30, acima disso não se vê diferença) |
+| `--web arquivo.mp4` | | não grava: só recomprime para a web um MP4 que já existe (com `--saida` e `--max-mb`) |
 | `--com-controles` | desligado | mantém os botões, a barra e a contagem do tour na imagem |
 
-Como funciona: o filme roda em tempo real num Chromium sem tela. A imagem sai do screencast do DevTools, quadro a quadro e com o horário de cada um, e o som sai da própria saída do Web Audio (`som.fluxo()`, gravado com MediaRecorder). O ffmpeg junta tudo em H.264 + AAC 192 kbps, com `+faststart`. A música é agendada pelo relógio do áudio, então só uma passada ao vivo mantém imagem e som juntos: um filme de 100 s leva cerca de 100 s para gravar, mais a montagem.
+Como funciona: o filme roda em tempo real num Chromium sem tela. A imagem sai do screencast do DevTools, quadro a quadro e com o horário de cada um, e o som sai da própria saída do Web Audio (`som.fluxo()`, gravado com MediaRecorder). O ffmpeg junta tudo num mestre quase sem perda e depois o recomprime em duas passadas, que acertam o tamanho. Um tour de 81 s em 1080p sai com ~64 MB, SSIM 0,985 contra o mestre. A música é agendada pelo relógio do áudio, então só uma passada ao vivo mantém imagem e som juntos: um filme de 100 s leva cerca de 100 s para gravar, mais a montagem.
 
 Para conferir: `ffprobe tour-pt.mp4` (a duração deve bater com o tour), um quadro com `ffmpeg -ss 30 -i tour-pt.mp4 -frames:v 1 q.jpg` e o volume com `ffmpeg -i tour-pt.mp4 -af volumedetect -f null -`. Resolução muito acima da tela do computador pesa no mapa (WebGL) e pode derrubar quadros: nesse caso, use `--fps 24` ou uma resolução menor.
 
