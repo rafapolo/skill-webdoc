@@ -175,7 +175,7 @@
     function volume(alvo, s) {
       const t = ctx.currentTime;
       // setTarget parte do valor real do motor: ler gain.value logo após criar devolve o padrão (1) no Firefox e estoura
-      saida.gain.cancelScheduledValues(t); saida.gain.setTargetAtTime(alvo, t, s / 3);
+      saida.gain.cancelScheduledValues(t); saida.gain.setTargetAtTime(alvo, t, s / 5); saida.gain.setValueAtTime(alvo, t + s);   // chega ao alvo no tempo pedido, mesmo com o áudio atrasado
     }
 
     // ---------- API do motor ----------
@@ -230,7 +230,7 @@
       if (!ctx) return;
       if (pausado) { pausado = false; saida.gain.value = 0; return; }
       const t = ctx.currentTime, espera = fim && ligado ? (M.cadencia?.(K, { t }) ?? 0) : 0, fade = fim ? 3.5 : 0.8;
-      saida.gain.cancelScheduledValues(t); saida.gain.setTargetAtTime(0, t + espera, fade / 3);
+      saida.gain.cancelScheduledValues(t); saida.gain.setTargetAtTime(0, t + espera, fade / 5); saida.gain.setValueAtTime(0, t + espera + fade);
       bordao.g.gain.setTargetAtTime(0, t + espera, fade / 3);
       setTimeout(() => { if (minha === vez) ctx.suspend(); }, (espera + fade + 0.5) * 1000);
     }

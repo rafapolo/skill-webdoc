@@ -111,8 +111,9 @@ test("som: soa sem estourar, pausa suspende, ♪ silencia e lembra", () => com("
   expect(max).toBeGreaterThan(0.005); expect(max).toBeLessThan(1);
   await pg.keyboard.press("Space"); await pg.waitForFunction("som.estado() === 'suspended'");
   await pg.keyboard.press("Space"); await pg.waitForFunction("som.estado() === 'running'");
-  await pg.click("#tour-som"); await pg.waitForTimeout(700);
-  expect(await roda<number>(pg, "som.pico()")).toBeLessThan(0.001);
+  // o ♪ silencia em até 2 s: a saída do áudio tem latência própria (fone bluetooth chega a 0,4 s)
+  await pg.click("#tour-som");
+  await pg.waitForFunction("som.pico() < 0.001", null, { timeout: 2000, polling: 100 });
   await pg.click("#tour-som"); await pg.waitForTimeout(1500);
   expect(await roda<number>(pg, "som.pico()")).toBeGreaterThan(0.001);
 }), 30000);
